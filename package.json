@@ -1,0 +1,21 @@
+{
+  "name": "neko-app",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Local AI companion app: QQ official bot + Gemini CLI + memory and a local web UI.",
+  "main": "src/pet.cjs",
+  "scripts": {
+    "start": "node src/core.mjs",
+    "core": "node src/core.mjs",
+    "pet": "electron src/pet.cjs",
+    "bot": "node src/cat-bot.mjs"
+  },
+  "dependencies": {
+    "ws": "^8.18.3"
+  },
+  "devDependencies": {
+    "electron": "45.8.2"
+  },
+  "license": "MIT"
+}

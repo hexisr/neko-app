@@ -1,0 +1,464 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>猫</title>
+<link rel="icon" href="/assets/cat.ico">
+<style>
+:root{--bg:#f7f4ff;--ink:#241c4d;--muted:#7b7597;--purple:#6a4cff;--pink:#ff7fb8;--card:#fff;--line:rgba(120,100,190,.14);--side1:#161230;--side2:#2b2161;--side3:#4b36a6}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+body{font-family:"Microsoft YaHei UI","Microsoft YaHei","PingFang SC",sans-serif;color:var(--ink);background:var(--bg);overflow:hidden}
+#app{display:flex;height:100vh;min-width:900px}
+/* sidebar */
+.side{width:248px;flex:0 0 248px;background:radial-gradient(500px 340px at 85% 8%,rgba(255,150,214,.35),transparent 65%),radial-gradient(460px 320px at 6% 92%,rgba(120,190,255,.28),transparent 65%),linear-gradient(165deg,var(--side1),var(--side2) 45%,var(--side3));color:#fff;display:flex;flex-direction:column;padding:20px 14px 14px;position:relative;overflow:hidden}
+.side .star{position:absolute;background:#fff;border-radius:50%;box-shadow:0 0 6px #fff;pointer-events:none}
+.brand{display:flex;align-items:center;gap:11px;padding:4px 6px 14px;position:relative;z-index:1}
+.brand img{width:52px;height:52px;border-radius:50%;object-fit:cover;box-shadow:0 0 0 2px rgba(255,255,255,.85),0 6px 18px rgba(255,140,220,.35)}
+.brand .nm{font-size:22px;font-weight:700;letter-spacing:2px;font-family:"STKaiti","KaiTi",serif}
+.brand .st{font-size:12px;color:rgba(255,255,255,.72);margin-top:2px;display:flex;align-items:center;gap:5px}
+.dot{width:7px;height:7px;border-radius:50%;background:#7dffb8;box-shadow:0 0 8px #7dffb8;display:inline-block}
+.dot.off{background:#ffb86b;box-shadow:0 0 8px #ffb86b}.dot.sleep{background:#c9b8ff;box-shadow:0 0 8px #c9b8ff}
+.sec{font-size:11px;letter-spacing:2px;color:rgba(255,255,255,.42);padding:12px 8px 6px;position:relative;z-index:1}
+.conv{display:flex;align-items:center;gap:9px;padding:9px 10px;border-radius:11px;cursor:pointer;font-size:13.5px;color:rgba(255,255,255,.86);position:relative;z-index:1;transition:.15s}
+.conv:hover{background:rgba(255,255,255,.09)}
+.conv.on{background:rgba(255,255,255,.16);color:#fff;font-weight:600;box-shadow:inset 0 0 0 1px rgba(255,255,255,.16)}
+.conv .ic{width:26px;height:26px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:13px;background:rgba(255,255,255,.14);flex:0 0 26px}
+.conv .tx{flex:1;min-width:0}
+.conv .tx b{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:600}
+.conv .tx small{display:block;color:rgba(255,255,255,.5);font-size:11px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;margin-top:1px}
+.nav{display:flex;gap:6px;padding:10px 4px 2px;position:relative;z-index:1}
+.nav button{flex:1;border:0;border-radius:10px;padding:8px 0;font:12px "Microsoft YaHei";color:rgba(255,255,255,.72);background:rgba(255,255,255,.08);cursor:pointer}
+.nav button.on{background:rgba(255,255,255,.2);color:#fff;font-weight:700}
+.side .grow{flex:1}
+.quota{background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.16);border-radius:14px;padding:10px 12px;position:relative;z-index:1;margin-bottom:10px}
+.quota .q1{font-size:11px;color:rgba(255,255,255,.6);display:flex;justify-content:space-between;align-items:center}
+.quota .q2{font-size:22px;font-weight:800;margin-top:3px;background:linear-gradient(90deg,#fff,#ffd0ee,#bfe7ff);-webkit-background-clip:text;background-clip:text;color:transparent}
+.quota .q3{font-size:10.5px;color:rgba(255,255,255,.48);margin-top:2px;line-height:1.4}
+.gm{width:100%;border:0;border-radius:14px;padding:12px;font:600 14px "Microsoft YaHei";cursor:pointer;color:#fff;background:linear-gradient(100deg,#7b5cff,#b25cd8 60%,#ff86bd);box-shadow:0 10px 26px rgba(100,60,220,.35);position:relative;z-index:1;transition:.15s}
+.gm:hover{filter:brightness(1.07)}
+.gm.on{background:linear-gradient(100deg,#3a3358,#5a4b86);box-shadow:none}
+.gm small{display:block;font-weight:400;font-size:10.5px;opacity:.8;margin-top:2px}
+/* main */
+.main{flex:1;display:flex;flex-direction:column;min-width:0;background:radial-gradient(600px 400px at 96% 2%,rgba(255,190,235,.35),transparent 65%),radial-gradient(620px 460px at 2% 98%,rgba(160,215,255,.35),transparent 65%),linear-gradient(150deg,#fbf8ff,#f3efff 50%,#eef7ff)}
+.top{height:62px;flex:0 0 62px;display:flex;align-items:center;gap:12px;padding:0 22px;border-bottom:1px solid var(--line);background:rgba(255,255,255,.55);backdrop-filter:blur(10px)}
+.top .ttl{font-size:17px;font-weight:700;color:var(--ink)}
+.top .sub{font-size:12px;color:var(--muted);margin-top:1px}
+.top .sp{flex:1}
+.pill{font-size:11.5px;padding:5px 11px;border-radius:999px;background:#fff;border:1px solid var(--line);color:var(--muted);display:flex;align-items:center;gap:5px}
+.pill.sleep{background:#f2eeff;color:#6a4cff;border-color:rgba(106,76,255,.25)}
+.body{flex:1;min-height:0;display:flex;overflow:hidden}
+.pane{flex:1;min-width:0;display:none;flex-direction:column;overflow:hidden}
+.pane.on{display:flex}
+/* chat */
+.msgs{flex:1;overflow-y:auto;padding:22px 26px 10px;scroll-behavior:smooth}
+.msgs::-webkit-scrollbar{width:6px}.msgs::-webkit-scrollbar-thumb{background:rgba(120,100,190,.22);border-radius:6px}
+.row{display:flex;gap:9px;margin-bottom:16px;align-items:flex-end;animation:in .18s ease}
+@keyframes in{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+.row.user{flex-direction:row-reverse}
+.row .av{width:32px;height:32px;border-radius:50%;object-fit:cover;flex:0 0 32px;box-shadow:0 0 0 2px #fff,0 4px 10px rgba(100,70,200,.18)}
+.bub{max-width:70%;padding:10px 14px;border-radius:16px;font-size:14px;line-height:1.65;word-break:break-word;white-space:pre-wrap}
+.row.cat .bub{background:#fff;border:1px solid rgba(255,255,255,.9);border-bottom-left-radius:5px;box-shadow:0 6px 18px rgba(90,70,170,.10);color:#2b2352}
+.row.user .bub{background:linear-gradient(135deg,#7b5cff,#a85bd8 65%,#f47fb5);color:#fff;border-bottom-right-radius:5px;box-shadow:0 8px 20px rgba(120,80,230,.26)}
+.stk{width:136px;height:136px;object-fit:contain;border-radius:14px;margin-top:6px;display:block;background:rgba(255,255,255,.6);box-shadow:0 6px 16px rgba(90,70,170,.10)}
+.row.user .stk{background:transparent;box-shadow:none}
+.msgimg{max-width:200px;max-height:200px;border-radius:12px;margin-top:6px;display:block;object-fit:cover;box-shadow:0 6px 16px rgba(90,70,170,.12)}
+.composer{position:relative}
+.stkpanel{display:none;position:absolute;left:22px;right:22px;bottom:calc(100% - 6px);background:#fff;border:1px solid var(--line);border-radius:16px;box-shadow:0 16px 44px rgba(70,50,150,.22);padding:12px 14px 14px;z-index:20}
+.stkpanel.on{display:block}
+.stkhead{display:flex;align-items:center;gap:8px;margin-bottom:8px;font-size:12px;color:var(--muted)}
+.stkhead b{font-size:13px;color:var(--ink)}
+.stkhead button{margin-left:auto;border:0;background:#f4f1ff;color:#7b5cff;border-radius:8px;padding:4px 9px;font-size:12px;cursor:pointer;box-shadow:none}
+.stkgrid{display:grid;grid-template-columns:repeat(10,1fr);gap:5px;max-height:250px;overflow-y:auto}
+.stkitem{border:1px solid transparent;background:#faf8ff;border-radius:10px;padding:3px;cursor:pointer;line-height:0}
+.stkitem:hover{border-color:#c9b8ff;background:#f1ecff}
+.stkitem img{width:100%;aspect-ratio:1/1;object-fit:contain;border-radius:7px;display:block}
+.composer button.stkbtn{padding:9px 11px;background:#fff;border:1px solid var(--line);color:#6a4cff;box-shadow:none;font-size:16px;line-height:1}
+.row .meta{font-size:10.5px;color:#a09ab8;margin:0 4px 3px}
+.row.user .meta{text-align:right}
+.row .av.userav{background:linear-gradient(135deg,#8f7bff,#ff9bd6);display:flex;align-items:center;justify-content:center;color:#fff;font-size:13px;font-weight:700}
+.typing{display:none;gap:9px;align-items:flex-end;margin-bottom:16px;padding:0 2px}
+.typing.on{display:flex}
+.typing .bub{background:#fff;padding:12px 16px;border-radius:16px;box-shadow:0 6px 18px rgba(90,70,170,.10);display:flex;gap:4px}
+.typing i{width:6px;height:6px;border-radius:50%;background:#b6a6ff;display:block;animation:bl 1.2s infinite}
+.typing i:nth-child(2){animation-delay:.18s}.typing i:nth-child(3){animation-delay:.36s}
+@keyframes bl{0%,60%,100%{opacity:.3;transform:translateY(0)}30%{opacity:1;transform:translateY(-3px)}}
+.empty{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;color:var(--muted);padding:30px}
+.empty img{width:120px;height:120px;border-radius:50%;box-shadow:0 0 0 4px #fff,0 14px 40px rgba(150,110,255,.3)}
+.empty h2{font-family:"STKaiti","KaiTi",serif;font-size:28px;color:var(--ink);font-weight:700;letter-spacing:2px}
+.empty p{font-size:13px;max-width:360px;text-align:center;line-height:1.7}
+.composer{flex:0 0 auto;padding:12px 22px 16px;border-top:1px solid var(--line);background:rgba(255,255,255,.6);backdrop-filter:blur(8px)}
+.composer .box{display:flex;gap:10px;align-items:flex-end;background:#fff;border:1px solid var(--line);border-radius:16px;padding:8px 8px 8px 14px;box-shadow:0 8px 24px rgba(90,70,170,.08)}
+.composer textarea{flex:1;border:0;outline:0;resize:none;font:14px/1.6 "Microsoft YaHei";max-height:110px;min-height:24px;padding:4px 0;background:transparent;color:var(--ink)}
+.composer button{flex:0 0 auto;border:0;border-radius:12px;padding:10px 20px;font:600 14px "Microsoft YaHei";color:#fff;background:linear-gradient(100deg,#6a4cff,#b25cd8 60%,#ff7fb8);cursor:pointer;box-shadow:0 6px 16px rgba(110,70,230,.3)}
+.composer button:disabled{opacity:.55;cursor:default}
+.composer .hint{font-size:10.5px;color:#9b95b3;margin-top:7px;padding-left:4px;display:flex;justify-content:space-between}
+/* cards/pages */
+.page{flex:1;overflow-y:auto;padding:24px 28px 30px}
+.page h2{font-size:19px;margin-bottom:4px}
+.page .desc{font-size:12.5px;color:var(--muted);margin-bottom:16px;line-height:1.6}
+.card{background:rgba(255,255,255,.86);border:1px solid rgba(255,255,255,.95);border-radius:18px;padding:16px 18px;box-shadow:0 10px 28px rgba(90,70,170,.08);margin-bottom:12px}
+.mem{display:flex;gap:10px;align-items:flex-start;padding:11px 14px;border-radius:13px;background:#fff;border:1px solid var(--line);margin-bottom:8px;box-shadow:0 4px 14px rgba(90,70,170,.05)}
+.mem .mt{flex:1;font-size:13.5px;line-height:1.6}
+.mem .md{font-size:10.5px;color:#a09ab8;margin-top:2px}
+.mem button{border:0;background:transparent;color:#c7c1dc;font-size:15px;cursor:pointer;padding:2px 4px}.mem button:hover{color:#ff7f9a}
+.addrow{display:flex;gap:8px;margin-top:12px}
+.addrow input{flex:1;border:1px solid var(--line);border-radius:11px;padding:9px 12px;font:13px "Microsoft YaHei";outline:0;background:#fff}
+.btn{border:0;border-radius:11px;padding:9px 16px;font:600 13px "Microsoft YaHei";cursor:pointer;color:#fff;background:linear-gradient(100deg,#6a4cff,#b25cd8 60%,#ff7fb8)}
+.btn.ghost{background:#fff;color:#6a4cff;border:1px solid rgba(106,76,255,.25)}
+.btn.gray{background:#eeeaf8;color:#6d6689}
+textarea.ta{width:100%;min-height:340px;border:1px solid var(--line);border-radius:14px;padding:14px;font:13px/1.8 "Microsoft YaHei";outline:0;resize:vertical;background:#fff;color:#2b2352}
+.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
+.stat{background:#fff;border:1px solid var(--line);border-radius:16px;padding:14px 16px;box-shadow:0 6px 18px rgba(90,70,170,.05)}
+.stat .k{font-size:11px;color:var(--muted);letter-spacing:1px}
+.stat .v{font-size:20px;font-weight:800;margin-top:4px;color:var(--ink)}
+.stat .s{font-size:11px;color:var(--muted);margin-top:3px}
+.field{display:flex;align-items:center;gap:12px;padding:9px 0;border-bottom:1px dashed var(--line)}
+.field:last-child{border-bottom:0}
+.field label{width:110px;flex:0 0 110px;font-size:13px;color:#5b5578}
+.field input[type=text],.field select{flex:1;border:1px solid var(--line);border-radius:10px;padding:8px 11px;font:13px "Microsoft YaHei";outline:0;background:#fff;color:var(--ink)}
+.sw{position:relative;width:40px;height:22px;border-radius:999px;background:#ddd6f5;cursor:pointer;transition:.15s;flex:0 0 40px}
+.sw::after{content:'';position:absolute;left:3px;top:3px;width:16px;height:16px;border-radius:50%;background:#fff;transition:.15s;box-shadow:0 1px 4px rgba(0,0,0,.18)}
+.sw.on{background:linear-gradient(90deg,#7b5cff,#ff86bd)}.sw.on::after{left:21px}
+.logs{font:11.5px/1.7 Consolas,monospace;background:#1c1738;color:#d8d2f0;border-radius:14px;padding:12px 14px;max-height:230px;overflow:auto;white-space:pre-wrap;word-break:break-all}
+.toast{position:fixed;left:50%;bottom:26px;transform:translateX(-50%) translateY(20px);background:#241c4d;color:#fff;padding:9px 18px;border-radius:999px;font-size:12.5px;opacity:0;transition:.25s;pointer-events:none;z-index:99;box-shadow:0 10px 30px rgba(20,10,60,.35)}
+.toast.on{opacity:1;transform:translateX(-50%)}
+@media(max-width:980px){.side{width:210px;flex-basis:210px}}
+</style>
+</head>
+<body>
+<div id="app">
+  <aside class="side" id="side">
+    <div class="brand">
+      <img src="/assets/avatar-cat.png" alt="猫">
+      <div><div class="nm" id="sideName">猫</div><div class="st"><span class="dot" id="sideDot"></span><span id="sideStatus">连接中…</span></div></div>
+    </div>
+    <div class="sec">对话</div>
+    <div id="convs"></div>
+    <div class="nav">
+      <button data-tab="chat" class="on">聊天</button>
+      <button data-tab="memory">记忆</button>
+      <button data-tab="persona">人设</button>
+      <button data-tab="status">状态</button>
+    </div>
+    <div class="grow"></div>
+    <div class="quota">
+      <div class="q1"><span>Gemini 周额度</span><span id="qRefresh" style="cursor:pointer">↻</span></div>
+      <div class="q2" id="quotaPct">—</div>
+      <div class="q3" id="quotaInfo">加载中…</div>
+    </div>
+    <button class="gm" id="gmBtn">☾ 游戏模式<small>一键让猫安静，QQ 不回复</small></button>
+  </aside>
+  <main class="main">
+    <div class="top">
+      <div><div class="ttl" id="topTitle">私聊 · 主人</div><div class="sub" id="topSub">微信？不，是 QQ；在 App 里发也会经 QQ 发给猫</div></div>
+      <div class="sp"></div>
+      <div class="pill" id="topMode"><span class="dot"></span><span>在线</span></div>
+      <div class="pill" id="topModel">Gemini 4 Hydrogen · medium</div>
+    </div>
+    <div class="body">
+      <!-- chat -->
+      <section class="pane on" id="pane-chat">
+        <div class="msgs" id="msgs">
+          <div class="empty" id="empty">
+            <img src="/assets/avatar-cat.png" alt="猫">
+            <h2>喵～主人</h2>
+            <p id="emptyText">今天也让我陪着你吧。可以直接在这里说话，也可以去 QQ 找我。</p>
+          </div>
+        </div>
+        <div class="typing" id="typing"><img class="av" src="/assets/avatar-cat.png" alt=""><div class="bub"><i></i><i></i><i></i></div></div>
+        <div class="composer">
+          <div class="stkpanel" id="stkPanel">
+            <div class="stkhead"><b>🐱 哈基米表情包</b><span>点一张，以猫的身份发到 QQ · 共 64 张</span><button id="stkClose">收起</button></div>
+            <div class="stkgrid" id="stkGrid"></div>
+          </div>
+          <div class="box">
+            <textarea id="input" rows="1" placeholder="和猫说点什么…（Enter 发送，Shift+Enter 换行）"></textarea>
+            <button id="btnStk" class="stkbtn" title="发个表情包">🐱</button>
+            <button id="send">发送</button>
+          </div>
+          <div class="hint"><span>在 App 里发消息 → 猫用 Gemini 回复并同步到 QQ；说「用语音回我」发语音条 🎤；说「发个表情」或直接点 🐱 发表情包</span><span id="charCount"></span></div>
+        </div>
+      </section>
+      <!-- memory -->
+      <section class="pane" id="pane-memory">
+        <div class="page">
+          <h2>猫记得的事</h2>
+          <div class="desc">聊得多的时候，猫会自动记住关于主人的长期信息（喜好、作息、在玩的游戏、心情等）；也可以手动添加/删除。她回复时会参考这些记忆。</div>
+          <div id="memList"></div>
+          <div class="addrow"><input id="memInput" placeholder="手动添加一条记忆，比如：主人喜欢喝冰美式"><button class="btn" id="memAdd">记住</button></div>
+        </div>
+      </section>
+      <!-- persona -->
+      <section class="pane" id="pane-persona">
+        <div class="page">
+          <h2>人设</h2>
+          <div class="desc">这是猫的人设与规则，可以按你的喜好改；保存后生效。</div>
+          <textarea class="ta" id="personaTa" spellcheck="false"></textarea>
+          <div style="margin-top:12px;display:flex;gap:8px;align-items:center"><button class="btn" id="personaSave">保存人设</button><span id="personaMsg" style="font-size:12px;color:#8f88ad"></span></div>
+        </div>
+      </section>
+      <!-- status -->
+      <section class="pane" id="pane-status">
+        <div class="page">
+          <h2>状态与设置</h2>
+          <div class="desc">猫的连接状态、用量与基础设置。</div>
+          <div class="grid" style="margin-bottom:12px">
+            <div class="stat"><div class="k">QQ 连接</div><div class="v" id="stOnline">—</div><div class="s" id="stOnlineSub"></div></div>
+            <div class="stat"><div class="k">游戏模式</div><div class="v" id="stGm">关</div><div class="s">开启后 QQ 静默，不回复</div></div>
+            <div class="stat"><div class="k">消息 / 回复</div><div class="v" id="stMsg">0 / 0</div><div class="s" id="stUptime"></div></div>
+            <div class="stat"><div class="k">Gemini 用量（累计）</div><div class="v" id="stTokens">—</div><div class="s" id="stQuota"></div></div>
+          </div>
+          <div class="card">
+            <div style="font-size:14px;font-weight:700;margin-bottom:6px">基础设置</div>
+            <div class="field"><label>猫的名字</label><input type="text" id="cfgName" maxlength="12"></div>
+            <div class="field"><label>怎么称呼你</label><input type="text" id="cfgOwner" maxlength="12"></div>
+            <div class="field"><label>模型（Antigravity 备用）</label><select id="cfgModel"><option value="gemini-4-hydrogen-medium">Gemini 4 Hydrogen · medium（省额度 · 默认备用）</option><option value="gemini-4-hydrogen-high">Gemini 4 Hydrogen · high（更聪明，但很耗周额度）</option><option value="gemini-4-hydrogen-low">Gemini 4 Hydrogen · low（最省额度）</option><option value="gemini-4-helium-medium">Gemini Helium · medium（快）</option></select><span style="font-size:12px;color:var(--muted)">大脑优先走 Gemini API 免费层（gemini-3.1-flash-lite，不占 Antigravity 额度）；API 失败才回退 Antigravity。Antigravity 周额度 0%，12-27 16:30 重置；备用默认 medium，high 一天就能烧完周额度。</span></div>
+            <div class="field"><label>语音回复</label><select id="cfgVoice"><option value="on_request">默认文字；说「用语音回我」才发语音条</option><option value="always">私聊都用语音（更慢、更费回复条数）</option><option value="off">只用文字，不发语音</option></select></div>
+            <div class="field"><label>语音音色</label><select id="cfgVoicePreset">
+              <optgroup label="Gemini Voice Design 定制（按极其猫 / Gemini 娘 感觉设计）">
+                <option value="d-chuni">定制 · V5 元气中二</option>
+                <option value="d-tsundere">定制 · V6 傲娇俏皮</option>
+                <option value="d-spoiled">定制 · V7 软萌撒娇</option>
+                <option value="d-sunny">定制 · V2 活泼元气</option>
+                <option value="d-soft">定制 · V3 软萌温柔</option>
+                <option value="d-drama">定制 · V8 清亮戏精</option>
+              </optgroup>
+              <optgroup label="Gemini 官方预置音色">
+                <option value="g-leda">Gemini · Leda（元气少女）</option>
+                <option value="g-aoede">Gemini · Aoede（轻快）</option>
+                <option value="g-kore">Gemini · Kore（坚定）</option>
+                <option value="g-zephyr">Gemini · Zephyr（明亮）</option>
+                <option value="g-sulafat">Gemini · Sulafat（温暖）</option>
+                <option value="g-callirrhoe">Gemini · Callirrhoe（随和）</option>
+                <option value="g-autonoe">Gemini · Autonoe（活泼）</option>
+                <option value="g-laomedeia">Gemini · Laomedeia（欢快）</option>
+              </optgroup>
+              <optgroup label="edge-tts（免费备用）">
+                <option value="a">A 清甜少女（小艺）</option>
+                <option value="c">C 元气偏高（小艺升调）</option>
+                <option value="e">E 温柔姐姐（晓晓）</option>
+              </optgroup>
+            </select></div>
+            <div class="field"><label>群里主动接话</label><div class="sw" id="swProactive"></div><span style="font-size:12px;color:var(--muted)">别人说话时猫按话题/问题主动接（适中：最快 40 秒一条、10 分钟最多 5 条）；@其他角色/叫别人的消息不抢答，其他角色的话不接；关闭后群里只有 @猫 才回</span></div>
+            <div class="field"><label>群里主动冒泡</label><div class="sw" id="swAutoSpeak"></div><span style="font-size:12px;color:var(--muted)">猫自己找话头：约 60–150 分钟一次、每群每天最多 2 条、23:00–08:00 不吵（走 QQ 群主动消息）</span></div>
+            <div class="field"><label>现在让猫冒泡</label><select id="groupSpeakSel" style="max-width:190px"></select><button class="btn gray" id="groupSpeakNow" style="margin-left:8px">让它说一句</button><span id="groupSpeakMsg" style="font-size:12px;color:var(--muted);margin-left:8px"></span></div>
+            <div style="font-size:11.5px;color:#9b95b3;margin-top:6px;line-height:1.7">语音优先用 Gemini 官方 TTS：定制声线走 gemini-3.8-flash-tts（AI Studio 免费层 10 次/天；用尽自动回退 Gemini 3.1 Leda 再回退 edge-tts），不占 Antigravity 周额度。语音和文字都占「对同一条消息的回复次数」：私聊最多 4 次、群聊最多 5 次（你是群主/管理员时 50 次），60 分钟内有效。主人发来的语音优先用 QQ 自带转写。</div>
+            <div style="margin-top:10px;display:flex;gap:8px"><button class="btn" id="cfgSave">保存设置</button><button class="btn gray" id="quotaBtn">刷新 Gemini 额度</button></div>
+          </div>
+          <div class="card">
+            <div style="font-size:14px;font-weight:700;margin-bottom:8px">最近日志</div>
+            <div class="logs" id="logs">加载中…</div>
+          </div>
+          <div style="font-size:11.5px;color:#9b95b3;line-height:1.8">猫 · v0.2 测试版　|　QQ 机器人：可配置　|　Gemini：Antigravity CLI (agy)　|　数据保存在本机 neko-app\data</div>
+        </div>
+      </section>
+    </div>
+  </main>
+</div>
+<div class="toast" id="toast"></div>
+<script>
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmtTime = ts => { const d = new Date(ts); return String(d.getHours()).padStart(2,'0') + ':' + String(d.getMinutes()).padStart(2,'0'); };
+let status = null, conversations = [], current = 'c2c:owner', messages = [], tab = 'chat', sending = false, typingTimer = null;
+let memoryList = [], personaLoaded = false, logs = [];
+
+function toast(t){ const el = $('#toast'); el.textContent = t; el.classList.add('on'); clearTimeout(el._t); el._t = setTimeout(()=>el.classList.remove('on'), 2200); }
+
+async function api(path, opt){ const r = await fetch(path, opt); const j = await r.json().catch(()=>({})); if(!r.ok) throw new Error(j.error || ('HTTP ' + r.status)); return j; }
+
+function dotClass(){ if(!status) return ''; if(status.status.gameMode) return 'sleep'; if(status.status.online) return ''; return 'off'; }
+function renderStatus(){
+  if(!status) return;
+  const s = status.status;
+  $('#sideName').textContent = s.name;
+  $('#sideDot').className = 'dot ' + dotClass();
+  $('#sideStatus').textContent = s.gameMode ? '游戏模式 · 睡觉中' : (s.online ? '在线 · 陪着你' : '离线 · 重连中');
+  const on = $('#topMode'); on.className = 'pill' + (s.gameMode ? ' sleep' : ''); on.innerHTML = '<span class="dot ' + dotClass() + '"></span><span>' + (s.gameMode ? '游戏模式' : (s.online ? '在线' : '离线')) + '</span>';
+  $('#topModel').textContent = 'Gemini 4 Hydrogen · ' + (String(s.model||'').split('-').pop());
+  const st = status.state || {};
+  const q = s.quota || {};
+  if(q.weeklyRemaining != null) $('#quotaPct').textContent = q.weeklyRemaining + '%';
+  else if(q.text) { const m = q.text.match(/(\d+)\s*%/); $('#quotaPct').textContent = m ? m[1] + '%' : '—'; } else $('#quotaPct').textContent = '—';
+  $('#quotaInfo').textContent = q.updatedAt ? '周额度剩余 · 更新于 ' + fmtTime(q.updatedAt) : '点 ↻ 查询周额度';
+  const g = $('#gmBtn'); g.className = 'gm' + (s.gameMode ? ' on' : ''); g.innerHTML = (s.gameMode ? '☀ 恢复陪聊' : '☾ 游戏模式') + '<small>' + (s.gameMode ? '猫在睡觉，点击叫醒她' : '一键让猫安静，QQ 不回复') + '</small>';
+  if(tab === 'status') renderStatusPage();
+  if(tab === 'chat') renderChatHeader();
+}
+function renderChatHeader(){
+  const c = conversations.find(x => x.key === current);
+  $('#topTitle').textContent = c ? c.label : '私聊 · 主人';
+  $('#topSub').textContent = current === 'c2c:owner' ? 'QQ 私聊 · 在 App 里发消息会经 QQ 发给猫（也可以直接在 QQ 聊）' : 'QQ 群聊 · 被 @ 或叫到名字会回；猫也会自然接话';
+}
+function renderConvs(){
+  const el = $('#convs'); el.innerHTML = '';
+  conversations.forEach(c => {
+    const d = document.createElement('div'); d.className = 'conv' + (c.key === current && tab==='chat' ? ' on' : '');
+    d.innerHTML = '<div class="ic">' + (c.type === 'group' ? '🐾' : '💬') + '</div><div class="tx"><b>' + esc(c.label) + '</b><small>' + esc(c.lastText || '还没聊过') + '</small></div>';
+    d.onclick = () => { current = c.key; tab = 'chat'; setTab('chat'); loadHistory(); };
+    el.appendChild(d);
+  });
+}
+function renderMessages(){
+  const box = $('#msgs'); const empty = $('#empty');
+  box.querySelectorAll('.row').forEach(n => n.remove());
+  if(!messages.length){ empty.style.display = 'flex'; return; }
+  empty.style.display = 'none';
+  messages.forEach(m => {
+    const row = document.createElement('div'); row.className = 'row ' + (m.role === 'assistant' ? 'cat' : 'user');
+    let av;
+    if(m.role === 'assistant') av = '<img class="av" src="/assets/avatar-cat.png" alt="">';
+    else av = '<div class="av userav">' + (current.startsWith('group:') ? '群' : '主') + '</div>';
+    const who = m.role === 'assistant' ? (status?.status?.name || '猫') : (m.sender || status?.state?.ownerName || '主人');
+    let bodyHtml = m.content ? '<div class="bub">' + esc(m.content) + '</div>' : '';
+    if(m.image) bodyHtml += '<img class="msgimg" src="' + esc(m.image) + '" alt="图片">';
+    if(m.sticker && m.sticker.file) bodyHtml += '<img class="stk" src="/stickers/' + encodeURIComponent(m.sticker.file) + '" alt="' + esc(m.sticker.name || '表情') + '" title="' + esc(m.sticker.name || '') + '">';
+    row.innerHTML = av + '<div><div class="meta">' + esc(who) + ' · ' + fmtTime(m.ts) + (m.via === 'qq' ? ' · QQ' : '') + (m.voice ? ' · 🎤语音' : '') + (m.voiceIn ? ' · 收到语音' : '') + (m.sticker ? ' · 🐱表情' : '') + '</div>' + bodyHtml + '</div>';
+    box.appendChild(row);
+  });
+  box.scrollTop = box.scrollHeight;
+}
+async function loadHistory(){
+  try { const j = await api('/api/history?conversation=' + encodeURIComponent(current)); messages = j.messages || []; renderMessages(); renderChatHeader(); renderConvs(); } catch(e){ toast('读取聊天失败'); }
+}
+function addMessage(m){
+  if(messages.some(x => x.ts === m.ts && x.role === m.role && x.content === m.content)) return;
+  messages.push(m); messages.sort((a,b)=>a.ts-b.ts); renderMessages();
+}
+function setTab(t){
+  tab = t; document.querySelectorAll('.nav button').forEach(b => b.classList.toggle('on', b.dataset.tab === t));
+  document.querySelectorAll('.pane').forEach(p => p.classList.toggle('on', p.id === 'pane-' + t));
+  if(t === 'memory') loadMemories();
+  if(t === 'persona' && !personaLoaded) loadPersona();
+  if(t === 'status') { renderStatusPage(); loadLogs(); }
+}
+document.querySelectorAll('.nav button').forEach(b => b.onclick = () => setTab(b.dataset.tab));
+
+async function send(){
+  const input = $('#input'); const text = input.value.trim(); if(!text || sending) return;
+  sending = true; $('#send').disabled = true; input.value = ''; autoGrow();
+  $('#typing').classList.add('on'); const box = $('#msgs'); box.scrollTop = box.scrollHeight;
+  try {
+    const r = await api('/api/chat', { method: 'POST', headers: {'Content-Type':'application/json'}, body: JSON.stringify({ conversation: current, text }) });
+    if(r.ok){ const j = await api('/api/history?conversation=' + encodeURIComponent(current)); messages = j.messages || []; renderMessages(); }
+    else toast('猫没回上：' + (r.error || ''));
+  } catch(e) { toast('发送失败：' + e.message); }
+  $('#typing').classList.remove('on'); sending = false; $('#send').disabled = false; input.focus(); refresh();
+}
+$('#send').onclick = send;
+$('#input').addEventListener('keydown', e => { if(e.key === 'Enter' && !e.shiftKey){ e.preventDefault(); send(); } });
+// ── 表情包面板 ──
+let stickerList = null;
+async function loadStickers(){
+  if(stickerList) return stickerList;
+  try { stickerList = (await api('/api/stickers')).stickers || []; } catch(e){ stickerList = []; }
+  return stickerList;
+}
+async function toggleStickerPanel(){
+  const p = $('#stkPanel');
+  if(p.classList.contains('on')){ p.classList.remove('on'); return; }
+  const list = await loadStickers();
+  $('#stkGrid').innerHTML = list.map(s => '<button class="stkitem" data-name="' + esc(s.name) + '" title="' + esc(s.name) + '"><img src="/stickers/' + encodeURIComponent(s.file) + '" alt="' + esc(s.name) + '" loading="lazy"></button>').join('');
+  p.classList.add('on');
+}
+$('#btnStk').onclick = toggleStickerPanel;
+$('#stkClose').onclick = () => $('#stkPanel').classList.remove('on');
+$('#stkGrid').addEventListener('click', async (e) => {
+  const b = e.target.closest('.stkitem'); if(!b) return;
+  const name = b.dataset.name;
+  try {
+    const r = await api('/api/sticker', { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({ conversation: current, name }) });
+    if(r.ok){ const j = await api('/api/history?conversation=' + encodeURIComponent(current)); messages = j.messages || []; renderMessages(); $('#stkPanel').classList.remove('on'); toast(r.sent ? '表情已发到 QQ' : '表情已发出'); }
+    else toast('表情发送失败');
+  } catch(e){ toast('表情发送失败'); }
+});
+function autoGrow(){ const t = $('#input'); t.style.height = 'auto'; t.style.height = Math.min(t.scrollHeight, 110) + 'px'; $('#charCount').textContent = t.value.length ? t.value.length + ' 字' : ''; }
+$('#input').addEventListener('input', autoGrow);
+
+async function toggleGame(on){
+  try { await api('/api/game-mode', { method: 'POST', headers: {'Content-Type':'application/json'}, body: JSON.stringify({ on }) }); await refresh(); toast(on ? '游戏模式已开启，猫安静了' : '猫醒啦，继续陪你'); } catch(e){ toast('切换失败'); }
+}
+$('#gmBtn').onclick = () => toggleGame(!(status?.status?.gameMode));
+
+async function loadMemories(){ try { const j = await api('/api/memories'); memoryList = j.memories || []; renderMemories(); } catch {} }
+function renderMemories(){
+  const el = $('#memList'); if(!memoryList.length){ el.innerHTML = '<div style="font-size:12.5px;color:#9b95b3;padding:14px 4px">还没有记忆。多和猫聊聊，或者下面手动加一条。</div>'; return; }
+  el.innerHTML = memoryList.slice().reverse().map(m => '<div class="mem"><div class="mt">' + esc(m.text) + '<div class="md">' + fmtTime(m.ts) + '</div></div><button data-id="' + esc(m.id) + '" title="忘掉这条">✕</button></div>').join('');
+  el.querySelectorAll('button').forEach(b => b.onclick = async () => { await api('/api/memories/' + encodeURIComponent(b.dataset.id), { method: 'DELETE' }); loadMemories(); });
+}
+$('#memAdd').onclick = async () => { const v = $('#memInput').value.trim(); if(!v) return; await api('/api/memories', { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({ text: v }) }); $('#memInput').value = ''; loadMemories(); toast('记住啦'); };
+$('#memInput').addEventListener('keydown', e => { if(e.key === 'Enter') $('#memAdd').click(); });
+
+async function loadPersona(){ try { const j = await api('/api/persona'); $('#personaTa').value = j.text || ''; personaLoaded = true; } catch {} }
+$('#personaSave').onclick = async () => { await api('/api/persona', { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({ text: $('#personaTa').value }) }); $('#personaMsg').textContent = '已保存 ✓'; toast('人设已保存'); setTimeout(()=>$('#personaMsg').textContent='', 2500); };
+
+function renderStatusPage(){
+  if(!status) return; const s = status.status;
+  $('#stOnline').textContent = s.online ? '在线' : (s.gameMode ? '已暂停' : '离线');
+  $('#stOnlineSub').textContent = s.gameMode ? '游戏模式中，重连已暂停' : (s.online ? '已连接 QQ 网关' : '正在重连…');
+  $('#stGm').textContent = s.gameMode ? '开' : '关';
+  $('#stMsg').textContent = s.stats.messages + ' / ' + s.stats.replies;
+  const up = s.uptimeSec || 0; $('#stUptime').textContent = '已运行 ' + Math.floor(up/3600) + '小时' + Math.floor(up%3600/60) + '分';
+  $('#stTokens').textContent = ((s.stats.inputTokens + s.stats.outputTokens) / 1000).toFixed(1) + 'k';
+  const rem = s.quota.weeklyRemaining;
+  $('#stQuota').textContent = rem == null ? '额度未查询' : (rem <= 0 ? 'Antigravity 周额度已用完（12-27 16:30 重置）· 大脑自动走 Gemini API 免费层' : 'Gemini 周额度剩 ' + rem + '%');
+  $('#cfgName').value = status.state.name || '猫'; $('#cfgOwner').value = status.state.ownerName || '主人'; $('#cfgModel').value = status.state.model || 'gemini-4-hydrogen-medium'; $('#cfgVoice').value = status.state.voiceMode || 'on_request'; $('#cfgVoicePreset').value = status.state.voicePreset || 'a';
+  $('#swProactive').classList.toggle('on', !!status.state.groupProactive);
+  $('#swAutoSpeak').classList.toggle('on', status.state.groupAutoSpeak !== false);
+  const gs = $('#groupSpeakSel');
+  if (gs) {
+    const list = status.state.groups || Object.entries(status.state.groupNames || {}).map(([id, name]) => ({ id, name }));
+    const cur = gs.value;
+    gs.innerHTML = list.map(g => '<option value="' + esc(g.id) + '">' + esc(g.name || g.id.slice(0, 8)) + '</option>').join('');
+    if (cur && list.some(g => g.id === cur)) gs.value = cur;
+  }
+  $('#logs').textContent = logs.slice(-80).join('\n') || '暂无日志';
+  const lb = $('#logs'); lb.scrollTop = lb.scrollHeight;
+}
+$('#swProactive').onclick = () => $('#swProactive').classList.toggle('on');
+$('#swAutoSpeak').onclick = () => $('#swAutoSpeak').classList.toggle('on');
+$('#groupSpeakNow').onclick = async () => {
+  const b = $('#groupSpeakNow'), msg = $('#groupSpeakMsg'); if (b.disabled) return;
+  b.disabled = true; b.textContent = '冒泡中…'; if (msg) msg.textContent = '猫正在想说什么…';
+  try {
+    const r = await api('/api/group-speak', { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({ group: $('#groupSpeakSel').value }) });
+    if (r.ok) { if (msg) msg.textContent = '已发到 ' + (r.name || '群') + '：' + (r.text || ''); toast('猫在群里冒泡啦'); await refresh(); if (current === 'group:' + r.group) loadHistory(); }
+    else { if (msg) msg.textContent = '发送失败：' + (r.error || ''); toast('冒泡失败：' + (r.error || '')); }
+  } catch(e) { if (msg) msg.textContent = '发送失败'; toast('冒泡失败'); }
+  b.disabled = false; b.textContent = '让它说一句';
+};
+$('#cfgSave').onclick = async () => {
+  try { await api('/api/config', { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({ name: $('#cfgName').value.trim(), ownerName: $('#cfgOwner').value.trim(), model: $('#cfgModel').value, voiceMode: $('#cfgVoice').value, voicePreset: $('#cfgVoicePreset').value, groupProactive: $('#swProactive').classList.contains('on'), groupAutoSpeak: $('#swAutoSpeak').classList.contains('on') }) }); toast('设置已保存'); await refresh(); } catch(e){ toast('保存失败'); }
+};
+$('#quotaBtn').onclick = async () => { const b = $('#quotaBtn'); b.disabled = true; b.textContent = '查询中…'; try { await api('/api/quota/refresh', { method:'POST' }); toast('额度已刷新'); await refresh(); } catch { toast('查询失败'); } b.disabled = false; b.textContent = '刷新 Gemini 额度'; };
+$('#qRefresh').onclick = () => $('#quotaBtn').click();
+async function loadLogs(){ try { const j = await api('/api/logs'); logs = j.logs || []; if(tab === 'status') renderStatusPage(); } catch {} }
+
+async function refresh(){
+  try { const j = await api('/api/status'); status = j; conversations = j.conversations || []; renderStatus(); renderConvs(); if(tab === 'status') renderStatusPage(); } catch(e){ $('#sideStatus').textContent = '核心未连接'; $('#sideDot').className = 'dot off'; }
+}
+
+function connectSSE(){
+  const es = new EventSource('/api/events');
+  es.onmessage = e => {
+    let d; try { d = JSON.parse(e.data); } catch { return; }
+    if(d.type === 'message'){ if(d.conversation === current && tab === 'chat') addMessage(d.message); refresh(); }
+    else if(d.type === 'status'){ refresh(); }
+    else if(d.type === 'memory'){ memoryList = d.memories || []; if(tab === 'memory') renderMemories(); }
+    else if(d.type === 'quota'){ refresh(); }
+    else if(d.type === 'log'){ logs.push(d.line); if(logs.length > 200) logs.shift(); if(tab === 'status' && $('#logs')) { $('#logs').textContent = logs.slice(-80).join('\n'); $('#logs').scrollTop = $('#logs').scrollHeight; } }
+    else if(d.type === 'toast'){ toast(d.text); }
+  };
+  es.onerror = () => {};
+}
+
+// 星星
+(function(){ const s = $('#side'); const pts = [[20,30],[190,20],[40,120],[220,160],[30,260],[200,330],[60,420],[210,520],[30,600],[190,680],[50,760],[210,820]]; pts.forEach(([x,y],i)=>{ const d = document.createElement('div'); d.className='star'; const r = [1.5,2,2.5,2][i%4]; d.style.cssText = `left:${x}px;top:${y}px;width:${r*2}px;height:${r*2}px;opacity:${.2+(i%4)*.14}`; s.appendChild(d); }); })();
+
+refresh().then(() => { loadHistory(); loadMemories(); setTab('chat'); connectSSE(); setInterval(refresh, 20000); });
+fetch('/api/clientinfo', { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({ w: innerWidth, h: innerHeight, dpr: devicePixelRatio, vh: window.visualViewport && visualViewport.height, sh: screen.height, sw: screen.width, ow: outerWidth, oh: outerHeight, ah: screen.availHeight, comp: (()=>{const r=document.querySelector('.composer').getBoundingClientRect();return [Math.round(r.top),Math.round(r.bottom)]})(), app: (()=>{const r=document.querySelector('#app').getBoundingClientRect();return [Math.round(r.top),Math.round(r.bottom)]})(), side: (()=>{const r=document.querySelector('.side').getBoundingClientRect();return [Math.round(r.top),Math.round(r.bottom)]})(), docH: document.documentElement.scrollHeight, sy: scrollY }) }).catch(()=>{});
+</script>
+</body>
+</html>

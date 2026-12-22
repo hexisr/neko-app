@@ -1,0 +1,9 @@
+{
+  "appId": "YOUR_QQ_APP_ID",
+  "clientSecret": "YOUR_QQ_APP_SECRET",
+  "uiToken": "",
+  "ownerOpenid": "",
+  "model": "gemini-4-hydrogen-medium",
+  "groups": [],
+  "intents": 33554432
+}
